@@ -5,7 +5,6 @@ import Home from '@/pages/Home'
 import Login from '@/pages/Login'
 import Signup from '@/pages/Signup'
 import ForgotPassword from '@/pages/ForgotPassword'
-import Dashboard from '@/pages/Dashboard'
 import Lessons from '@/pages/Lessons'
 import LessonOne from '@/pages/lessons/Lesson_1'
 import LessonTwo from '@/pages/lessons/Lesson_2'
@@ -25,7 +24,6 @@ export default function App() {
         <Route path="forgot-password" element={<ForgotPassword />} />
         <Route element={<ProtectedRoute />}>
           <Route path="admin" element={<Admin />} />
-          <Route path="dashboard" element={<Dashboard />} />
           <Route path="lessons" element={<Lessons />} />
           <Route path="lessons/1" element={<LessonOne />} />
           <Route path="lessons/2" element={<LessonTwo />} />
