@@ -6,7 +6,7 @@ export default function Signup() {
   const { user, signUp } = useAuth()
   const navigate = useNavigate()
 
-  if (user) return <Navigate to="/dashboard" replace />
+  if (user) return <Navigate to="/lessons" replace />
 
   return (
     <AuthForm
@@ -20,7 +20,7 @@ export default function Signup() {
       ]}
       onSubmit={async ({ name, email, password }) => {
         await signUp(name, email, password)
-        navigate('/dashboard', { replace: true })
+        navigate('/lessons', { replace: true })
       }}
       footer={
         <>

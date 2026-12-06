@@ -6,7 +6,7 @@ export default function Login() {
   const { user, admin, signIn } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const redirectTo = (location.state as { from?: string } | null)?.from ?? '/dashboard'
+  const redirectTo = (location.state as { from?: string } | null)?.from ?? '/lessons'
 
   if (user) {
     if (admin) {
