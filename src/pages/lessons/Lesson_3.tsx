@@ -1,5 +1,8 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useMarkLessonComplete } from '@/hooks/useLessonProgress'
+import { useAuth } from '@/hooks/useAuth'
+import { logHintUsed, logAttempts } from '@/lib/progress'
 import LessonLayout from '@/pages/lessons/LessonLayout'
 import NorthWind from '@/tile_images/north.jpg'
 import SixBam from '@/tile_images/6-bam.jpg'
@@ -79,6 +82,7 @@ type RoundDefinition = {
   wrongCountMessage: ReactNode
   wrongMatchMessage: ReactNode
   jokerMessage?: ReactNode
+  wrongOrderMessage?: ReactNode
   expectedKeyLayout?: Record<string, string[]>
   expectedRuns?: Record<string, { suit: 'dot' | 'crak' | 'bam'; values: number[] }>
 }
@@ -218,6 +222,7 @@ const roundDefinitions: RoundDefinition[] = [
     successMessage: 'Nice job! Looks like you’re ready for Lesson 4',
     wrongCountMessage: 'Good try. Check each section again and count how many tiles are in each run',
     wrongMatchMessage: 'Good try. Check that all of the tiles in a run are of the same suit.',
+    wrongOrderMessage: 'Good try. Check that the tiles are in the correct order going from left to right.',
     expectedRuns: {
       'run-3': { suit: 'dot', values: [1, 2, 3] },
       'run-4': { suit: 'crak', values: [6, 7, 8, 9] },
@@ -265,13 +270,12 @@ function isCorrectRoundSection(round: RoundDefinition, sectionId: string, tiles:
     const uniqueSuit = new Set(tiles.map((tile) => tile.suit))
     if (uniqueSuit.size !== 1) return false
 
-    const sortedValues = [...tiles]
-      .map((tile) => tile.value)
-      .sort((a, b) => (a ?? 0) - (b ?? 0))
+    // Tiles are in placement order (left to right); they must be ascending.
+    const orderedValues = tiles.map((tile) => tile.value)
 
     return (
       tiles.every((tile) => tile.suit === expected.suit) &&
-      sortedValues.join(',') === expected.values.slice().sort((a, b) => a - b).join(',')
+      orderedValues.join(',') === expected.values.slice().sort((a, b) => a - b).join(',')
     )
   }
 
@@ -302,14 +306,24 @@ function isCorrectRoundSection(round: RoundDefinition, sectionId: string, tiles:
 
 export default function LessonThree() {
   const navigate = useNavigate()
+  const markLessonComplete = useMarkLessonComplete('3')
   const [roundIndex, setRoundIndex] = useState(0)
   const [showActivity, setShowActivity] = useState(false)
+  const [showHint, setShowHint] = useState(false)
+  const { user } = useAuth()
+  const failedAttemptsRef = useRef(0)
   const [draggedTileId, setDraggedTileId] = useState<string | null>(null)
   const [popup, setPopup] = useState<PopupState | null>(null)
   const [placements, setPlacements] = useState<Record<string, string>>({})
   const [tileTray, setTileTray] = useState<TileDefinition[]>(() => getRoundTiles(roundDefinitions[0]))
 
   const activeRound = roundDefinitions[roundIndex]
+  const hintGlowTileNames =
+    activeRound.id === 'round-1'
+      ? ['6 Bam']
+      : activeRound.id === 'round-2'
+        ? ['Flower']
+        : ['1 Dot', '2 Dot', '3 Dot']
   const sectionTiles = useMemo(
     () => getSectionTiles(activeRound, placements),
     [activeRound, placements]
@@ -333,6 +347,7 @@ export default function LessonThree() {
   useEffect(() => {
     setPopup(null)
     setPlacements({})
+    failedAttemptsRef.current = 0
     setTileTray(getRoundTiles(activeRound))
   }, [activeRound])
 
@@ -351,6 +366,7 @@ export default function LessonThree() {
     )
 
     if (!allCountsMatch) {
+      failedAttemptsRef.current += 1
       setPopup({
         message: activeRound.wrongCountMessage,
         actionLabel: 'Try again',
@@ -365,6 +381,29 @@ export default function LessonThree() {
     })
 
     if (hasIncorrectSection) {
+      failedAttemptsRef.current += 1
+      const onlyOrderWrong =
+        activeRound.id === 'round-3' &&
+        activeRound.sections.every((section) => {
+          const tiles = sectionTiles[section.id] ?? []
+          const expected = activeRound.expectedRuns?.[section.id]
+          if (!expected) return false
+          const values = tiles.map((tile) => tile.value ?? 0).sort((a, b) => a - b)
+          return (
+            tiles.every((tile) => tile.suit === expected.suit) &&
+            values.join(',') === expected.values.join(',')
+          )
+        })
+
+      if (onlyOrderWrong && activeRound.wrongOrderMessage) {
+        setPopup({
+          message: activeRound.wrongOrderMessage,
+          actionLabel: 'Try again',
+          onAction: () => setPopup(null),
+        })
+        return
+      }
+
       const hadJokerInSingleOrPair = activeRound.sections.some((section) => {
         const tiles = sectionTiles[section.id] ?? []
         return (section.id === 'single' || section.id === 'pair') && tiles.some((tile) => tile.isJoker)
@@ -379,13 +418,22 @@ export default function LessonThree() {
     }
 
     const isFinalRound = roundIndex === roundDefinitions.length - 1
+    if (user) {
+      logAttempts(user.uid, 'lesson 3', `incorrectAttemptsRound${roundIndex + 1}`, failedAttemptsRef.current).catch(
+        (error) => console.error('Failed to log attempts', error),
+      )
+    }
+    if (isFinalRound) markLessonComplete()
     setPopup({
       message: activeRound.successMessage,
       success: true,
       actionLabel: isFinalRound ? 'Go to Lesson 4' : 'Next challenge',
       onAction: isFinalRound
         ? () => navigate('/lessons/4')
-        : () => setRoundIndex((previous) => previous + 1),
+        : () => {
+            setShowHint(false)
+            setRoundIndex((previous) => previous + 1)
+          },
     })
   }
 
@@ -428,7 +476,7 @@ export default function LessonThree() {
         leftContent={
           <div className="space-y-4">
             <p className="text-base leading-7 text-foreground/90">
-              Now that you have learned the tiles, you will learn how to group them. In American Mahjong, tiles can be in <strong>sets of like tiles</strong> or <strong>runs of consecutive numbers</strong> from the same suit. Groups of tiles are called <strong>melds</strong>. Tiles can be part of a winning hand as a single, a pair, a pung (meld of 3), a kong (meld of 4), a quintet, or a sextet. The learning activity that follows will challenge you to group the set of given tiles into proper groups. These are the building blocks of hands you will eventually compose during gameplay.
+              Now that you have learned the tiles, you will learn how to group them. In American Mahjong, tiles can be in <strong>sets of like tiles</strong> or <strong>runs of consecutive numbers</strong> from the same suit. Groups of tiles are called <strong>melds</strong>. Tiles can be part of a winning hand as a single, a pair, a pung (meld of 3), a kong (meld of 4), a quint, or a sextet. The learning activity that follows will challenge you to group the set of given tiles into proper groups. These are the building blocks of hands you will eventually compose during gameplay.
             </p>
           </div>
         }
@@ -449,7 +497,36 @@ export default function LessonThree() {
       {showActivity && (
         <div className="mt-8 rounded-[32px] border border-emerald-200/30 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.12),_transparent_30%),linear-gradient(135deg,#1f5c45,#0f2d26)] p-3 shadow-[inset_0_0_0_2px_rgba(255,255,255,0.06)]">
           <div className="m-3 flex items-center justify-between gap-3">
-            <h2 className="text-xl font-semibold text-white">Activity</h2>
+            <div className="relative flex items-center gap-2">
+              <h2 className="text-xl font-semibold text-white">Activity</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowHint((previous) => !previous)
+                  if (user) {
+                    logHintUsed(user.uid, 'lesson 3', `hintUsedRound${roundIndex + 1}`).catch((error) => console.error('Failed to log hint', error))
+                  }
+                }}
+                aria-label="Show hint"
+                aria-expanded={showHint}
+                className="flex h-6 w-6 items-center justify-center rounded-full border border-white/70 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+              >
+                ?
+              </button>
+              {showHint && (
+                <div
+                  role="tooltip"
+                  className="absolute left-0 top-full z-20 mt-2 w-64 rounded-lg bg-white p-3 text-sm text-slate-900 shadow-lg"
+                >
+                  {activeRound.id === 'round-2'
+                    ? 'Remember, there are 8 Flower tiles in an American Mahjong set'
+                    : activeRound.id === 'round-3'
+                      ? 'A run is composed of number tiles in the same suit, going from left to right in ascending order.'
+                      : 'Not sure where to start? Look for a group of 3 tiles that match to create a pung.'}
+                </div>
+              )}
+            </div>
+            <h4 className="text-sm text-white">Drag and drop the tiles to create melds that match the labels in each section.</h4>
             <span className="rounded-full border border-emerald-100/30 bg-emerald-950/70 px-3 py-1 text-xs font-medium uppercase tracking-[0.12em] text-emerald-50">
               {activeRound.label}
             </span>
@@ -476,10 +553,9 @@ export default function LessonThree() {
                           key={tile.id}
                           draggable
                           onDragStart={() => handleTileDragStart(tile.id)}
-                          className="flex h-[84px] w-[60px] shrink-0 flex-col items-center justify-center rounded-xl border border-emerald-100/40 bg-white/10 p-1 shadow-sm"
+                          className={`flex h-[84px] w-[60px] shrink-0 flex-col items-center justify-center rounded-xl border bg-white/10 p-1 shadow-sm ${showHint && hintGlowTileNames.includes(tile.name) ? 'border-yellow-300 shadow-[0_0_14px_4px_rgba(253,224,71,0.9)]' : 'border-emerald-100/40'}`}
                         >
                           <img src={getTileImage(tile, index)} alt={tile.name} className="h-[58px] w-full rounded-md object-contain" />
-                          <div className="mt-1 text-[8px] font-medium text-white/95 text-center leading-tight">{tile.name}</div>
                         </div>
                       ))}
                     </div>
@@ -503,7 +579,7 @@ export default function LessonThree() {
                       key={tile.id}
                       draggable
                       onDragStart={() => handleTileDragStart(tile.id)}
-                      className="flex h-28 w-20 cursor-grab flex-col items-center justify-center rounded-xl border border-emerald-100/40 bg-white/10 p-2 text-center shadow-sm active:cursor-grabbing"
+                      className={`flex h-28 w-20 cursor-grab flex-col items-center justify-center rounded-xl border bg-white/10 p-2 text-center shadow-sm active:cursor-grabbing ${showHint && hintGlowTileNames.includes(tile.name) ? 'border-yellow-300 shadow-[0_0_14px_4px_rgba(253,224,71,0.9)]' : 'border-emerald-100/40'}`}
                     >
                       <img src={getTileImage(tile, index)} alt={tile.name} className="h-20 w-full rounded-md object-contain" />
                     </div>

@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
 import PagePlaceholder from '@/components/PagePlaceholder'
 import { LESSONS } from '@/data/lessons'
+import { useAuth } from '@/hooks/useAuth'
+import { isLessonUnlocked, useLessonProgress } from '@/hooks/useLessonProgress'
 
 const lessonLinks = [
   { id: '1', title: 'Lesson 1', description: 'Learn the 5 types of Mahjong tiles.' },
@@ -12,36 +14,57 @@ const lessonLinks = [
 
 export default function Lessons() {
   const lessons = LESSONS
+  const { user } = useAuth()
+  const { completed } = useLessonProgress()
+  const name = user?.displayName || user?.email
+  const eyebrow = user ? `Welcome Back,${name ? ` ${name}` : ''}` : undefined
 
   if (lessons.length === 0) {
     return (
       <PagePlaceholder
         title="Lessons"
-        description="Use the lesson routes below as the structure for each lesson page."
+        eyebrow={eyebrow}
+        description="Work through the lessons below to begin your Mahjong journey. As you complete each lesson, the next one will be unlocked."
       >
         <div className="space-y-4">
-          {lessonLinks.map((lesson) => (
-            <Link
-              key={lesson.id}
-              to={`/lessons/${lesson.id}`}
-              className="block rounded-xl border border-border bg-surface p-4 transition-colors hover:border-primary/40 hover:bg-background"
-            >
+          {lessonLinks.map((lesson) => {
+            const unlocked = isLessonUnlocked(Number(lesson.id), completed)
+            const content = (
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <h2 className="text-lg font-semibold text-foreground">{lesson.title}</h2>
                   <p className="mt-1 text-sm text-muted">{lesson.description}</p>
                 </div>
-                <span className="text-sm font-medium text-primary">Open →</span>
+                <span className="text-sm font-medium text-primary">
+                  {!unlocked ? '🔒 Locked' : completed.has(lesson.id) ? '✓ Completed' : 'Open →'}
+                </span>
               </div>
-            </Link>
-          ))}
+            )
+            return unlocked ? (
+              <Link
+                key={lesson.id}
+                to={`/lessons/${lesson.id}`}
+                className="block rounded-xl border border-border bg-surface p-4 transition-colors hover:border-primary/40 hover:bg-background"
+              >
+                {content}
+              </Link>
+            ) : (
+              <div
+                key={lesson.id}
+                aria-disabled="true"
+                className="block cursor-not-allowed rounded-xl border border-border bg-surface p-4 opacity-60"
+              >
+                {content}
+              </div>
+            )
+          })}
         </div>
       </PagePlaceholder>
     )
   }
 
   return (
-    <PagePlaceholder title="Lessons" description="Course content is loaded from the lesson data file.">
+    <PagePlaceholder title="Lessons" eyebrow={eyebrow} description="Course content is loaded from the lesson data file.">
       <div className="space-y-8">
         {lessons.map((lesson) => (
           <article key={lesson.id} className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
