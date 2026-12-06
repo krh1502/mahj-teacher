@@ -11,7 +11,7 @@ export default function Signup() {
   return (
     <AuthForm
       title="Sign up"
-      description="[Description placeholder]"
+      description="Create your account here."
       submitLabel="Sign up"
       fields={[
         { name: 'name', label: 'Name', type: 'text', autoComplete: 'name' },
