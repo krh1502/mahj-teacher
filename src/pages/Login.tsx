@@ -18,7 +18,7 @@ export default function Login() {
   return (
     <AuthForm
       title="Log in"
-      description="[Description placeholder]"
+      description="View your progress and continue learning by signing in"
       submitLabel="Log in"
       fields={[
         { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },

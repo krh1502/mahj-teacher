@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useMarkLessonComplete } from '@/hooks/useLessonProgress'
 import { useNavigate } from 'react-router-dom'
 import LessonLayout from '@/pages/lessons/LessonLayout'
 import placeholderOne from '@/tile_images/tile-placeholder-1.svg'
@@ -29,7 +30,7 @@ const lessonGroups = [
 		title: 'The 3 Suits',
 		text: (
 			<>
-				This lesson will introduce the <strong>3 suits</strong> in Mahjong. You can think of them similarly to suits in a deck of playing cards, like clubs or hearts. In Mahjong, we have the <strong>Bams</strong>, short for Bamboo, <strong>Craks</strong>, and <strong>Dots</strong>. Only number tiles and dragons have suits. Click through to learn about each suit and its corresponding dragon.
+				This lesson will introduce the <strong>3 suits</strong> in Mahjong. You can think of them similarly to suits in a deck of playing cards, like clubs or hearts. In Mahjong, we have the <strong>Bams</strong>, short for Bamboo, <strong>Craks</strong>, and <strong>Dots</strong>. Only number tiles and dragons have suits. Click through to learn about each suit and its corresponding dragon. By the end of this lesson, you will be able to sort tiles into their suits.
 			</>
 		),
 		imageCount: 4,
@@ -130,6 +131,10 @@ export default function LessonTwo() {
 	const currentGroup = lessonGroups[currentGroupIndex]
 	const isLessonContentComplete = currentGroupIndex === lessonGroups.length - 1
 	const isActivityComplete = activityTilesState.every((tile) => tile.placed)
+	const markLessonComplete = useMarkLessonComplete('2')
+	useEffect(() => {
+		if (isActivityComplete) markLessonComplete()
+	}, [isActivityComplete, markLessonComplete])
 
 	const tileImages = useMemo(
 		() =>
@@ -422,7 +427,7 @@ export default function LessonTwo() {
 							</p>
 						) : popup.type === 'incorrect' ? (
 							<p className="text-base leading-7 text-white">
-								Good try, but not quite. Try another tile type.
+								Good try, but not quite. Try another suit.
 							</p>
 						) : popup.type === 'special' ? (
 							<div className="space-y-3 text-white">
@@ -433,7 +438,7 @@ export default function LessonTwo() {
 						) : (
 							<div className="space-y-4">
 								<p className="text-base leading-7 text-white">
-									Great Job! Move on to lesson 3 here.
+									Great Job! You have now learned the 3 suits in Mahjong. Move on to lesson 3 here.
 								</p>
 								<button
 									type="button"

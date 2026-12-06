@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import Layout from '@/components/Layout'
+import LessonGate from '@/components/LessonGate'
 import ProtectedRoute from '@/components/ProtectedRoute'
 import Home from '@/pages/Home'
 import Login from '@/pages/Login'
@@ -25,11 +26,11 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="admin" element={<Admin />} />
           <Route path="lessons" element={<Lessons />} />
-          <Route path="lessons/1" element={<LessonOne />} />
-          <Route path="lessons/2" element={<LessonTwo />} />
-          <Route path="lessons/3" element={<LessonThree />} />
-          <Route path="lessons/4" element={<LessonFour />} />
-          <Route path="lessons/5" element={<LessonFive />} />
+          <Route path="lessons/1" element={<LessonGate lesson={1}><LessonOne /></LessonGate>} />
+          <Route path="lessons/2" element={<LessonGate lesson={2}><LessonTwo /></LessonGate>} />
+          <Route path="lessons/3" element={<LessonGate lesson={3}><LessonThree /></LessonGate>} />
+          <Route path="lessons/4" element={<LessonGate lesson={4}><LessonFour /></LessonGate>} />
+          <Route path="lessons/5" element={<LessonGate lesson={5}><LessonFive /></LessonGate>} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>

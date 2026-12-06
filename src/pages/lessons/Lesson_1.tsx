@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useMarkLessonComplete } from '@/hooks/useLessonProgress'
 import { useNavigate } from 'react-router-dom'
 import LessonLayout from '@/pages/lessons/LessonLayout'
 import placeholderOne from '@/tile_images/tile-placeholder-1.svg'
@@ -28,12 +29,34 @@ import SouthWind from '@/tile_images/south.jpg'
 import Joker from '@/tile_images/joker.jpg'
 
 
+
 const lessonGroups = [
+	{
+		title: 'Mahjong Tiles',
+		text: ( 
+			<>
+			Mahjong is a tile game. In an American Mahjong set, there are 152 tiles. These consist of numbers, winds, flowers, dragons, and jokers. Go through this lesson to learn more about each tile type. At the end, practice what you have learned by sorting the tiles into their respective types. At the end of this lesson, you will be able to sort all of these tiles into their categories.
+			</>
+		),
+		imageCount: 9,
+		layout: 'grid-cols-3',
+		images: [
+			OneBam,
+			FourCrak,
+			NineDot,
+			Soap,
+			RedDragon,
+			GreenDragon,
+			Flower,
+			NorthWind,
+			Joker,
+		],
+	},
 	{
 		title: 'Number Tiles',
 		text: ( 
 			<>
-			These are the <strong>number tiles</strong>. They go from 1-9. There are 4 of each number in each of the 3 suits in an American Mahjong tile set.
+			These are the <strong>number tiles</strong>. They go from 1-9. There are 4 of each number in each of the 3 suits in an American Mahjong tile set. This example shows the 9 Bam tiles, which is one of the suits. You will learn more about the suits in lesson 2.
 			</>
 		),
 		imageCount: 9,
@@ -164,6 +187,10 @@ export default function LessonOne() {
 	const currentGroup = lessonGroups[currentGroupIndex]
 	const isLessonContentComplete = currentGroupIndex === lessonGroups.length - 1
 	const isActivityComplete = activityTilesState.every((tile) => tile.placed)
+	const markLessonComplete = useMarkLessonComplete('1')
+	useEffect(() => {
+		if (isActivityComplete) markLessonComplete()
+	}, [isActivityComplete, markLessonComplete])
 
 	const tileImages = useMemo(
 		() =>
@@ -399,8 +426,8 @@ export default function LessonOne() {
 					<div className="relative z-10 p-6">
 						<div className="mb-5">
 							<h2 className="text-2xl font-semibold text-white">Activity</h2>
-							<p className="mt-2 max-w-2xl text-sm leading-6 text-white/90">
-								Using what you learned in the lesson, practice sorting the tiles into their categories.
+							<p className="mt-2 text-sm leading-6 text-white/90">
+								Using what you learned in the lesson, practice sorting the tiles into their categories. Drag-and-drop each tile where it belongs.
 							</p>
 						</div>
 
