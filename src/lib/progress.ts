@@ -42,16 +42,6 @@ export async function getAllProgress(uid: string) {
   return snap.docs.map((d) => d.data() as LessonProgress)
 }
 
-// users/{uid}/hints/{docId}
-export async function logHintUsed(uid: string, docId: string, field = 'hintUsed') {
-  await setDoc(doc(requireDb(), 'users', uid, 'hints', docId), { [field]: true }, { merge: true })
-}
-
-// users/{uid}/attempts/{docId}
-export async function logAttempts(uid: string, docId: string, field: string, count: number) {
-  await setDoc(doc(requireDb(), 'users', uid, 'attempts', docId), { [field]: count }, { merge: true })
-}
-
 // users/{uid}/results/{autoId}
 export async function saveActivityResult(uid: string, result: Omit<ActivityResult, 'createdAt'>) {
   await addDoc(collection(requireDb(), 'users', uid, 'results'), { ...result, createdAt: serverTimestamp() })

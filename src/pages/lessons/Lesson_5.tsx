@@ -1,7 +1,5 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useMarkLessonComplete } from '@/hooks/useLessonProgress'
-import { useAuth } from '@/hooks/useAuth'
-import { logAttempts } from '@/lib/progress'
 import LessonLayout from '@/pages/lessons/LessonLayout'
 import FlowerOne from '@/tile_images/flower-1.jpg'
 import FlowerTwo from '@/tile_images/flower-2.jpg'
@@ -394,24 +392,6 @@ export default function LessonFive() {
 	const [showActivity, setShowActivity] = useState(false)
 	const [challengeIndex, setChallengeIndex] = useState(0)
 	const markLessonComplete = useMarkLessonComplete('5')
-	const { user } = useAuth()
-	const incorrectAttemptsRef = useRef([0, 0, 0])
-
-	// Counts incorrect submissions per challenge and saves the total once the challenge is passed.
-	function recordAttempt(challenge: number, correct: boolean) {
-		if (!correct) {
-			incorrectAttemptsRef.current[challenge] += 1
-			return
-		}
-		if (user) {
-			logAttempts(
-				user.uid,
-				'lesson 5',
-				`incorrectAttemptsChallenge${challenge + 1}`,
-				incorrectAttemptsRef.current[challenge],
-			).catch((error) => console.error('Failed to log attempts', error))
-		}
-	}
 	const [draggedTileId, setDraggedTileId] = useState<string | null>(null)
 	const [placedTiles, setPlacedTiles] = useState<(HandTile | null)[]>(() =>
 		Array.from({ length: 14 }, () => null)
@@ -518,7 +498,6 @@ export default function LessonFive() {
 			return tile.group === 'red' || tile.group === 'joker'
 		})
 
-		recordAttempt(0, correct)
 		setActivityPopup(correct ? 'success' : 'incorrect')
 	}
 
@@ -581,11 +560,6 @@ export default function LessonFive() {
 		const jokerInPair = pair.some((tile) => tile?.group === 'joker')
 		const jokerInWinds = challengeTwoPlacedTiles.slice(10, 14).some((tile) => tile?.group === 'joker')
 		const suitMismatch = !pairSuitMatches || !twoTilesCorrect || !sixTilesCorrect || !suitMatches
-		recordAttempt(
-			1,
-			!jokerInPair && !jokerInWinds && !suitMismatch && pairSuitMatches && soapsCorrect && twoTilesCorrect && sixTilesCorrect && suitMatches && windsCorrect,
-		)
-
 		if (jokerInPair) {
 			setActivityPopup('pair-joker')
 		} else if (jokerInWinds) {
@@ -673,7 +647,6 @@ export default function LessonFive() {
 		const nineCraksCorrect = nineCraks.every((tile) => tile?.group === 'number' && tile.value === 9 && tile.suit === 'crak')
 		const soapsCorrect = soaps.every((tile) => tile?.group === 'soap')
 		const isCorrect = firstThreeCorrect && threeCraksCorrect && sixCraksCorrect && nineCraksCorrect && soapsCorrect
-		recordAttempt(2, isCorrect)
 
 		if (isCorrect) {
 			setChallengeThreeLocked(true)

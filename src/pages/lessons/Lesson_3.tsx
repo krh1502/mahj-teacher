@@ -1,8 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMarkLessonComplete } from '@/hooks/useLessonProgress'
-import { useAuth } from '@/hooks/useAuth'
-import { logHintUsed, logAttempts } from '@/lib/progress'
 import LessonLayout from '@/pages/lessons/LessonLayout'
 import NorthWind from '@/tile_images/north.jpg'
 import SixBam from '@/tile_images/6-bam.jpg'
@@ -310,8 +308,6 @@ export default function LessonThree() {
   const [roundIndex, setRoundIndex] = useState(0)
   const [showActivity, setShowActivity] = useState(false)
   const [showHint, setShowHint] = useState(false)
-  const { user } = useAuth()
-  const failedAttemptsRef = useRef(0)
   const [draggedTileId, setDraggedTileId] = useState<string | null>(null)
   const [popup, setPopup] = useState<PopupState | null>(null)
   const [placements, setPlacements] = useState<Record<string, string>>({})
@@ -347,7 +343,6 @@ export default function LessonThree() {
   useEffect(() => {
     setPopup(null)
     setPlacements({})
-    failedAttemptsRef.current = 0
     setTileTray(getRoundTiles(activeRound))
   }, [activeRound])
 
@@ -366,7 +361,6 @@ export default function LessonThree() {
     )
 
     if (!allCountsMatch) {
-      failedAttemptsRef.current += 1
       setPopup({
         message: activeRound.wrongCountMessage,
         actionLabel: 'Try again',
@@ -381,7 +375,6 @@ export default function LessonThree() {
     })
 
     if (hasIncorrectSection) {
-      failedAttemptsRef.current += 1
       const onlyOrderWrong =
         activeRound.id === 'round-3' &&
         activeRound.sections.every((section) => {
@@ -418,11 +411,6 @@ export default function LessonThree() {
     }
 
     const isFinalRound = roundIndex === roundDefinitions.length - 1
-    if (user) {
-      logAttempts(user.uid, 'lesson 3', `incorrectAttemptsRound${roundIndex + 1}`, failedAttemptsRef.current).catch(
-        (error) => console.error('Failed to log attempts', error),
-      )
-    }
     if (isFinalRound) markLessonComplete()
     setPopup({
       message: activeRound.successMessage,
@@ -503,9 +491,6 @@ export default function LessonThree() {
                 type="button"
                 onClick={() => {
                   setShowHint((previous) => !previous)
-                  if (user) {
-                    logHintUsed(user.uid, 'lesson 3', `hintUsedRound${roundIndex + 1}`).catch((error) => console.error('Failed to log hint', error))
-                  }
                 }}
                 aria-label="Show hint"
                 aria-expanded={showHint}
