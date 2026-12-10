@@ -278,7 +278,6 @@ export default function LessonOne() {
 
 	function closePopup() {
 		const wasIncorrect = popup?.type === 'incorrect'
-		const wasCompletion = popup?.type === 'completion'
 		setPopup(null)
 		if (wasIncorrect) {
 			setDropStatus((previous) => {
@@ -289,12 +288,9 @@ export default function LessonOne() {
 				return nextStatus
 			})
 		}
-		if (wasCompletion) {
-			navigate('/lessons/2')
-		}
 	}
 
-	if (isActivityComplete && popup?.type !== 'completion') {
+	if (showActivity && isActivityComplete && popup?.type !== 'completion') {
 		setPopup({ type: 'completion' })
 	}
 
@@ -512,15 +508,28 @@ export default function LessonOne() {
 						) : (
 							<div className="space-y-4">
 								<p className="text-base leading-7 text-white">
-									Great Job! Move on to lesson 2 here.
+									Great job! You finished Lesson 1.
 								</p>
-								<button
-									type="button"
-									onClick={() => navigate('/lessons/2')}
-									className="inline-flex w-full items-center justify-center rounded-md bg-white px-4 py-2 text-sm font-medium text-green-900 hover:bg-green-100"
-								>
-									Go to Lesson 2
-								</button>
+								<div className="grid gap-3 sm:grid-cols-2">
+									<button
+										type="button"
+										onClick={() => {
+											setPopup(null)
+											setShowActivity(false)
+											setCurrentGroupIndex(0)
+										}}
+										className="inline-flex w-full items-center justify-center rounded-md border border-white/60 bg-transparent px-4 py-2 text-sm font-medium text-white hover:bg-white/10"
+									>
+										Review Lesson 1
+									</button>
+									<button
+										type="button"
+										onClick={() => navigate('/lessons/2')}
+										className="inline-flex w-full items-center justify-center rounded-md bg-white px-4 py-2 text-sm font-medium text-green-900 hover:bg-green-100"
+									>
+										Go to Lesson 2
+									</button>
+								</div>
 							</div>
 						)}
 						{popup.type !== 'completion' && (

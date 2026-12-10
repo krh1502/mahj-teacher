@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useMarkLessonComplete } from '@/hooks/useLessonProgress'
 import LessonLayout from '@/pages/lessons/LessonLayout'
 import FlowerOne from '@/tile_images/flower-1.jpg'
@@ -386,6 +387,7 @@ function TileExample({ title, tiles }: { title: string; tiles: string[] }) {
 }
 
 export default function LessonFive() {
+	const navigate = useNavigate()
 	const [currentGroupIndex, setCurrentGroupIndex] = useState(0)
 	const [showExample, setShowExample] = useState(false)
 	const [exampleViewed, setExampleViewed] = useState(false)
@@ -441,6 +443,18 @@ export default function LessonFive() {
 	const isLastGroup = currentGroupIndex === lessonGroups.length - 1
 
 	const [activityPopup, setActivityPopup] = useState<'success' | 'suits' | 'pair-joker' | 'wind-joker' | 'incorrect' | null>(null)
+
+	function resetActivityState() {
+		setPlacedTiles(Array.from({ length: 14 }, () => null))
+		setChallengeTwoPlacedTiles(Array.from({ length: 14 }, () => null))
+		setChallengeThreeTray([...challengeThreeInitialTray])
+		setChallengeThreePlaced(Array.from({ length: 14 }, () => null))
+		setChallengeThreeDiscard([])
+		setChallengeThreePickupIndex(-1)
+		setChallengeThreeLocked(false)
+		setChallengeThreeChecked(false)
+		setChallengeIndex(0)
+	}
 
 	function handlePrevious() {
 		if (!isFirstGroup) {
@@ -958,31 +972,64 @@ export default function LessonFive() {
 									'Something seems out of place. Check the line and your tile arrangement again, making sure to match the line exactly.'
 								)}
 							</p>
-							<div className="mt-5 flex justify-end">
-								<button
-									type="button"
-									onClick={() => {
-										setActivityPopup(null)
-										if (activityPopup === 'success') {
-											if (challengeIndex === 2) markLessonComplete()
-											setPlacedTiles(Array.from({ length: 14 }, () => null))
-											setChallengeTwoPlacedTiles(Array.from({ length: 14 }, () => null))
-											setChallengeThreeTray([...challengeThreeInitialTray])
-											setChallengeThreePlaced(Array.from({ length: 14 }, () => null))
-											setChallengeThreeDiscard([])
-											setChallengeThreePickupIndex(-1)
-											setChallengeThreeLocked(false)
-											setChallengeThreeChecked(false)
-											setChallengeIndex((previous) => Math.min(previous + 1, 2))
-										}
-									}}
-									className="rounded-md bg-white px-4 py-2 text-sm font-medium text-slate-900"
-								>
-									{activityPopup === 'success'
-												? challengeIndex === 2 ? 'Done' : 'Next challenge'
-												: 'Try again'}
-								</button>
-							</div>
+							{activityPopup === 'success' && challengeIndex === 2 ? (
+								<div className="mt-5 grid gap-3 sm:grid-cols-2">
+									<button
+										type="button"
+										onClick={() => {
+											setActivityPopup(null)
+											setShowActivity(false)
+											setCurrentGroupIndex(0)
+											resetActivityState()
+										}}
+										className="rounded-md border border-white/60 bg-transparent px-4 py-2 text-sm font-medium text-white hover:bg-white/10"
+									>
+										Review Lesson 5
+									</button>
+									<button
+										type="button"
+										onClick={() => {
+											markLessonComplete()
+											setActivityPopup(null)
+											resetActivityState()
+											navigate('/assessment')
+										}}
+										className="rounded-md bg-white px-4 py-2 text-sm font-medium text-slate-900"
+									>
+										Go to Assessment
+									</button>
+								</div>
+							) : (
+								<div className="mt-5 flex justify-end">
+									<button
+										type="button"
+										onClick={() => {
+											setActivityPopup(null)
+											if (activityPopup === 'success') {
+												if (challengeIndex === 2) {
+													markLessonComplete()
+													resetActivityState()
+												} else {
+													setPlacedTiles(Array.from({ length: 14 }, () => null))
+													setChallengeTwoPlacedTiles(Array.from({ length: 14 }, () => null))
+													setChallengeThreeTray([...challengeThreeInitialTray])
+													setChallengeThreePlaced(Array.from({ length: 14 }, () => null))
+													setChallengeThreeDiscard([])
+													setChallengeThreePickupIndex(-1)
+													setChallengeThreeLocked(false)
+													setChallengeThreeChecked(false)
+													setChallengeIndex((previous) => Math.min(previous + 1, 2))
+												}
+											}
+										}}
+										className="rounded-md bg-white px-4 py-2 text-sm font-medium text-slate-900"
+									>
+										{activityPopup === 'success'
+											? challengeIndex === 2 ? 'Done' : 'Next challenge'
+											: 'Try again'}
+									</button>
+								</div>
+							)}
 						</div>
 					</div>
 				)}

@@ -239,7 +239,6 @@ export default function LessonTwo() {
 
 	function closePopup() {
 		const wasIncorrect = popup?.type === 'incorrect'
-		const wasCompletion = popup?.type === 'completion'
 		setPopup(null)
 		if (wasIncorrect) {
 			setDropStatus((previous) => {
@@ -250,12 +249,9 @@ export default function LessonTwo() {
 				return nextStatus
 			})
 		}
-		if (wasCompletion) {
-			navigate('/lessons/3')
-		}
 	}
 
-	if (isActivityComplete && popup?.type !== 'completion') {
+	if (showActivity && isActivityComplete && popup?.type !== 'completion') {
 		setPopup({ type: 'completion' })
 	}
 
@@ -453,15 +449,28 @@ export default function LessonTwo() {
 						) : (
 							<div className="space-y-4">
 								<p className="text-base leading-7 text-white">
-									Great Job! You have now learned the 3 suits in Mahjong. Move on to lesson 3 here.
+									Great job! You finished Lesson 2.
 								</p>
-								<button
-									type="button"
-									onClick={() => navigate('/lessons/3')}
-									className="inline-flex w-full items-center justify-center rounded-md bg-white px-4 py-2 text-sm font-medium text-green-900 hover:bg-green-100"
-								>
-									Go to Lesson 3
-								</button>
+								<div className="grid gap-3 sm:grid-cols-2">
+									<button
+										type="button"
+										onClick={() => {
+											setPopup(null)
+											setShowActivity(false)
+											setCurrentGroupIndex(0)
+										}}
+										className="inline-flex w-full items-center justify-center rounded-md border border-white/60 bg-transparent px-4 py-2 text-sm font-medium text-white hover:bg-white/10"
+									>
+										Review Lesson 2
+									</button>
+									<button
+										type="button"
+										onClick={() => navigate('/lessons/3')}
+										className="inline-flex w-full items-center justify-center rounded-md bg-white px-4 py-2 text-sm font-medium text-green-900 hover:bg-green-100"
+									>
+										Go to Lesson 3
+									</button>
+								</div>
 							</div>
 						)}
 						{popup.type !== 'completion' && popup.type !== 'special' && (
