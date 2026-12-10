@@ -49,26 +49,6 @@ type QuizQuestion = {
     correctOptionId: string
 }
 
-const blankOptions = (): QuizQuestion['options'] => [
-    { id: 'a' },
-    { id: 'b' },
-    { id: 'c' },
-    { id: 'd' },
-]
-
-// TODO: Fill in the 10 questions. Example:
-// {
-//   id: 'q1',
-//   prompt: 'Which of these is a Dragon tile?',
-//   image: someImportedImage,            // optional
-//   options: [
-//     { id: 'a', image: RedDragon },     // tile image answer
-//     { id: 'b', text: 'North Wind' },   // text answer
-//     { id: 'c', image: OneBam },
-//     { id: 'd', image: Joker },
-//   ],
-//   correctOptionId: 'a',
-// },
 const questions: QuizQuestion[] = [
     {
         id: 'q1',
