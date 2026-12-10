@@ -58,6 +58,32 @@ export default function Lessons() {
               </div>
             )
           })}
+          {(() => {
+            const assessmentUnlocked = ['1', '2', '3', '4', '5'].every((id) => completed.has(id))
+            const content = (
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-lg font-semibold text-foreground">Final Assessment</h2>
+                  <p className="mt-1 text-sm text-muted">Test your knowledge with a 10-question quiz.</p>
+                </div>
+                <span className="text-sm font-medium text-primary">
+                  {!assessmentUnlocked ? '🔒 Locked' : completed.has('assessment') ? '✓ Completed' : 'Open →'}
+                </span>
+              </div>
+            )
+            return assessmentUnlocked ? (
+              <Link
+                to="/assessment"
+                className="block rounded-xl border border-border bg-surface p-4 transition-colors hover:border-primary/40 hover:bg-background"
+              >
+                {content}
+              </Link>
+            ) : (
+              <div aria-disabled="true" className="block cursor-not-allowed rounded-xl border border-border bg-surface p-4 opacity-60">
+                {content}
+              </div>
+            )
+          })()}
         </div>
       </PagePlaceholder>
     )

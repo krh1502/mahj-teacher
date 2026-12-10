@@ -7,6 +7,7 @@ import Login from '@/pages/Login'
 import Signup from '@/pages/Signup'
 import ForgotPassword from '@/pages/ForgotPassword'
 import Lessons from '@/pages/Lessons'
+import Assessment from '@/pages/Assessment'
 import LessonOne from '@/pages/lessons/Lesson_1'
 import LessonTwo from '@/pages/lessons/Lesson_2'
 import LessonThree from '@/pages/lessons/Lesson_3'
@@ -26,6 +27,7 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="admin" element={<Admin />} />
           <Route path="lessons" element={<Lessons />} />
+          <Route path="assessment" element={<Assessment />} />
           <Route path="lessons/1" element={<LessonGate lesson={1}><LessonOne /></LessonGate>} />
           <Route path="lessons/2" element={<LessonGate lesson={2}><LessonTwo /></LessonGate>} />
           <Route path="lessons/3" element={<LessonGate lesson={3}><LessonThree /></LessonGate>} />
