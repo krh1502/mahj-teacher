@@ -329,6 +329,7 @@ export default function LessonThree() {
     [placements, tileTray]
   )
   const canSubmitRound = leftTiles.length === 0
+  const isFinalSuccessPopup = Boolean(popup?.success && roundIndex === roundDefinitions.length - 1)
 
   const getTileImage = (tile: TileDefinition, index: number) => {
     if (tile.image) {
@@ -591,7 +592,29 @@ export default function LessonThree() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
           <div className={`w-full max-w-md rounded-2xl border p-6 shadow-xl ${popup.success ? 'border-green-500 bg-green-700 text-white' : 'border-red-500 bg-red-700 text-white'}`}>
             <p className="text-base leading-7 text-white">{popup.message}</p>
-            {popup.actionLabel && (
+            {isFinalSuccessPopup ? (
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPopup(null)
+                    setShowActivity(false)
+                    setShowHint(false)
+                    setRoundIndex(0)
+                  }}
+                  className="rounded-md border border-white/60 bg-transparent px-4 py-2 text-sm font-medium text-white hover:bg-white/10"
+                >
+                  Review Lesson 3
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/lessons/4')}
+                  className="rounded-md bg-white px-4 py-2 text-sm font-medium text-green-900 hover:bg-green-100"
+                >
+                  Go to Lesson 4
+                </button>
+              </div>
+            ) : popup.actionLabel ? (
               <div className="mt-5 flex justify-end">
                 <button
                   type="button"
@@ -601,7 +624,7 @@ export default function LessonThree() {
                   {popup.actionLabel}
                 </button>
               </div>
-            )}
+            ) : null}
           </div>
         </div>
       )}

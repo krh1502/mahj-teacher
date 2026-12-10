@@ -130,13 +130,22 @@ export default function LessonFour() {
 								</button>
 							)}
 							{isLastGroup && (
-								<button
-									type="button"
-									onClick={() => navigate('/lessons/5')}
-									className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
-								>
-									Finished Learning. Continue to Lesson 5.
-								</button>
+								<div className="flex items-center gap-2">
+									<button
+										type="button"
+										onClick={() => setCurrentGroupIndex(0)}
+										className="inline-flex items-center gap-2 rounded-md border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-background"
+									>
+										Review Lesson 4
+									</button>
+									<button
+										type="button"
+										onClick={() => navigate('/lessons/5')}
+										className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
+									>
+										Finished Learning. Continue to Lesson 5.
+									</button>
+								</div>
 							)}
 						</div>
 					</div>
