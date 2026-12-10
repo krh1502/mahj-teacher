@@ -110,7 +110,7 @@ const lessonGroups = [
 		title: 'Jokers',
 		text: (
 			<>
-			Finally we have the <strong>Jokers</strong>. There are 8 jokers in an American Mahjong set. Depending on the tile set, they may be identical or distinctive, but they all mean the same thing.
+			Finally we have the <strong>Jokers</strong>. There are 8 jokers in an American Mahjong set. Depending on the tile set, they may be identical or distinctive, but they all mean the same thing. A Joker can be used in place of any tile, but only to replace a tile that is in a group of 3 or more like tiles.
 			</>),
 		imageCount: 1,
 		layout: 'grid-cols-1',

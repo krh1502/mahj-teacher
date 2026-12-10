@@ -22,6 +22,10 @@ import EightDot from '@/tile_images/8-dot.jpg'
 import Soap from '@/tile_images/soap.jpg'
 import FiveBam from '@/tile_images/5-bam.jpg'
 import SevenCrak from '@/tile_images/7-crak.jpg'
+import Joker from '@/tile_images/joker.jpg'
+import SouthWind from '@/tile_images/south.jpg'
+import EastWind from '@/tile_images/east.jpg'
+import Flower from '@/tile_images/flower-1.jpg'
 
 const tilePlaceholders = [placeholderOne, placeholderTwo, placeholderThree]
 
@@ -69,6 +73,17 @@ const lessonGroups = [
 		imageCount: 4,
 		layout: 'grid-cols-2',
 		images: [ThreeDot, SixDot, EightDot, Soap],
+	},
+  {
+		title: 'Suitless Tiles',
+		text: (
+			<>
+				Only the number tiles and dragon tiles carry a suit. The winds, flowers, and jokers do not have a suit.
+			</>
+		),
+		imageCount: 4,
+		layout: 'grid-cols-2',
+		images: [Joker, SouthWind, Flower, EastWind],
 	},
 ] as const
 

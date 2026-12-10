@@ -5,6 +5,8 @@ export interface LessonProgress {
   lessonId: string
   completed: boolean
   lastActivityIndex?: number
+  score?: number
+  total?: number
   updatedAt?: unknown
 }
 
